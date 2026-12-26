@@ -4,4 +4,6 @@
 
 - `index.html`: 화면과 동작
 - `recipes.js`: 레시피 데이터. 한 건을 추가하면 목록, 검색, 주소(`#/메뉴-이름`)가 자동으로 생깁니다.
+- 색·글자 크기는 `index.html` 맨 위 `:root` 토큰에서 바꿉니다.
+- 페이지는 `gh-pages` 브랜치에서 배포됩니다. `main`과 같은 내용을 올립니다.
 - 레시피 출처: [연집사 @yeon.jibsa](https://www.instagram.com/yeon.jibsa/). 메뉴마다 원본 영상 링크가 있습니다.
