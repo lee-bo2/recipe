@@ -44,10 +44,11 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.8px;line-height:1.25}
 .find button{background:var(--ink);color:#fff;border-radius:var(--r);padding:0 14px;font-size:var(--t-s);font-weight:600;white-space:nowrap}
 .stick{position:sticky;top:0;background:var(--paper);z-index:2;border-bottom:1px solid var(--line)}
 .tabs{display:flex;overflow-x:auto;padding:0 12px;scrollbar-width:none}
-.tabs::-webkit-scrollbar,.on::-webkit-scrollbar{display:none}
+.tabs::-webkit-scrollbar,.times::-webkit-scrollbar,.on::-webkit-scrollbar{display:none}
 .tabs button{padding:0 8px;min-height:48px;white-space:nowrap;font-size:16px;color:var(--sub);border-bottom:3px solid transparent}
 .tabs [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
-.on{display:flex;gap:8px;overflow-x:auto;padding:8px var(--pad);scrollbar-width:none}
+.times{display:flex;gap:8px;overflow-x:auto;padding:10px var(--pad);scrollbar-width:none;border-top:1px solid var(--line)}
+.on{display:flex;gap:8px;overflow-x:auto;padding:0 var(--pad) 10px;scrollbar-width:none}
 .on:empty{display:none}
 .on button{display:flex;align-items:center;gap:4px;white-space:nowrap;background:var(--steel);border-radius:22px;padding:0 10px 0 14px;font-size:var(--t-s);font-weight:600}
 .on svg{width:16px;height:16px}
@@ -144,11 +145,12 @@ dialog::backdrop{background:rgba(20,28,31,.5)}
 .sh h2{font-size:var(--t-l);font-weight:800;letter-spacing:-.5px}
 .sb{overflow-y:auto;padding-bottom:16px;flex:1}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding:6px var(--pad)}
-.pick button{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-size:16px}
-.pick button span{color:var(--sub);font-size:14px;margin-left:5px;font-variant-numeric:tabular-nums}
-.pick [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-.pick [aria-pressed=true] span{color:#cfd8db}
-.pick button:disabled{background:var(--steel);border-color:var(--steel)}
+.pick button,.times button{border:1.5px solid var(--line);border-radius:22px;padding:0 14px;font-size:16px}
+.pick button span,.times span{color:var(--sub);font-size:14px;margin-left:5px;font-variant-numeric:tabular-nums}
+.pick [aria-pressed=true],.times [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.pick [aria-pressed=true] span,.times [aria-pressed=true] span{color:#cfd8db}
+.pick button:disabled,.times button:disabled{background:var(--steel);border-color:var(--steel)}
+.times button{flex:none;white-space:nowrap;font-size:var(--t-s)}
 .sf{display:flex;gap:10px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .sf .cta{flex:1}
 .sf .re{padding:0 14px;font-weight:600;font-size:16px}
@@ -220,16 +222,16 @@ const markTime=t=>esc(t).replace(TIME,'<mark>$&</mark>');
 /* ── 필터 ── */
 const HAVE=[['계란',/계란|달걀|노른자/],['김치',/^(?:잘 익은 )?김치/],['두부',/두부/],['돼지고기',/돼지|(?:^|[^우])삼겹|앞다리|목살|사태/],['소고기',/소고기|우삼겹|차돌/],['닭고기',/닭/],['새우',/새우(?!젓)/],['스팸·소시지',/스팸|소시지|소세지|베이컨/],['참치캔',/참치(?!액)/],['어묵',/어묵|오뎅/],['파스타면',/파스타면|스파게티|푸실리|페투치니/],['밥',/밥(?!김)/],['치즈',/치즈|로마노/],['우유',/우유/],['감자',/감자/],['고구마',/고구마/],['버섯',/버섯/],['애호박',/애호박/],['양배추',/양배추/],['당근',/당근/]];
 const WAY=[['원팬','원팬'],['에어프라이어','에어프라이어'],['전자레인지','전자레인지 요리'],['밀프렙','밀프렙'],['식단 관리','식단 관리'],['명절 요리','명절 요리']];
-const TIMES=[[10,'10분'],[15,'15분'],[20,'20분'],[30,'30분']];
+const TIMES=[[10,'10분 이내'],[15,'15분 이내'],[20,'20분 이내'],[30,'30분 이내'],[-1,'30분 넘게']]; // -1: 30분 초과
 const F={cat:'전체',q:'',have:new Set(),way:new Set(),max:0};
 R.forEach(r=>{const n=flat(r).map(i=>i.n);r.min=mins(r.time);r.have=new Set(HAVE.filter(h=>n.some(x=>h[1].test(x))).map(h=>h[0]));r.way=new Set(WAY.filter(w=>(r.tags||[]).includes(w[1])).map(w=>w[0]));
   r.text=[r.name,...(r.tags||[]),...n].map(x=>x.toLowerCase()).flatMap(x=>[x,x.replace(/ /g,'')])});
 function match(f=F){
   const w=f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return R.filter(r=>(f.cat==='전체'||r.category===f.cat)&&(!f.max||r.min<=f.max)&&[...f.have].every(x=>r.have.has(x))&&[...f.way].every(x=>r.way.has(x))&&w.every(x=>r.text.some(t=>t.includes(x))));
+  return R.filter(r=>(f.cat==='전체'||r.category===f.cat)&&(!f.max||(f.max<0?r.min>30:r.min<=f.max))&&[...f.have].every(x=>r.have.has(x))&&[...f.way].every(x=>r.way.has(x))&&w.every(x=>r.text.some(t=>t.includes(x))));
 }
-const count=()=>F.have.size+F.way.size+(F.max?1:0);
-const clearF=()=>{F.have.clear();F.way.clear();F.max=0};
+const count=()=>F.have.size+F.way.size;
+const clearF=()=>{F.have.clear();F.way.clear()};
 const toggle=(s,v)=>s.has(v)?s.delete(v):s.add(v);
 
 /* ── 목록 ── */
@@ -240,46 +242,47 @@ const CATS=['전체',...new Set(R.map(r=>r.category))];
 function list(){
   app.className='';document.body.className='nobar';
   app.innerHTML=`<div class="top"><h1>오늘 뭐 해 먹지?</h1><div class="find"><label>${ic.find}<input id="q" type="search" enterkeyhint="search" aria-label="메뉴나 재료 검색" placeholder="메뉴, 재료 검색" value="${esc(F.q)}"></label><button id="open"></button></div></div>
-  <div class="stick"><div class="tabs">${CATS.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="on"></div></div>
+  <div class="stick"><div class="tabs">${CATS.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="times" role="group" aria-label="걸리는 시간">${TIMES.map(t=>`<button data-m="${t[0]}"></button>`).join('')}</div><div class="on"></div></div>
   <div id="rows"></div><footer class="sub">레시피 출처 <a href="https://www.instagram.com/yeon.jibsa/">연집사 @yeon.jibsa</a><br>계량은 1T = 15ml, 1t = 5ml</footer>`;
   $('#q').oninput=e=>{F.q=e.target.value;rows()};
   $('#open').onclick=openFilter;
   $$('[data-c]').forEach(b=>b.onclick=()=>{F.cat=b.dataset.c;rows();b.scrollIntoView({inline:'center',block:'nearest'});toTop()});
+  $$('[data-m]').forEach(b=>b.onclick=()=>{F.max=F.max===+b.dataset.m?0:+b.dataset.m;rows();b.scrollIntoView({inline:'center',block:'nearest'});toTop()});
   rows();
 }
 function toTop(){const y=$('.stick').offsetTop;if(scrollY>y)scrollTo(0,y)}
 function rows(){
   const hit=match(),n=count();
   $$('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===F.cat));
+  $$('[data-m]').forEach((b,i)=>{const v=+b.dataset.m,c=match({...F,max:v}).length,sel=F.max===v;b.innerHTML=`${TIMES[i][1]}<span>${c}</span>`;b.setAttribute('aria-pressed',sel);b.disabled=!c&&!sel});
   $('#open').textContent=n?`조건 ${n}개`:'재료로 찾기';
-  const on=[...[...F.have].map(v=>['have',v,v]),...[...F.way].map(v=>['way',v,v]),...(F.max?[['max','',`${F.max}분 이내`]]:[])];
+  const on=[...[...F.have].map(v=>['have',v,v]),...[...F.way].map(v=>['way',v,v])];
   $('.on').innerHTML=on.map(([k,v,l])=>`<button data-off="${k}" data-v="${esc(v)}" aria-label="${esc(l)} 조건 빼기">${esc(l)}${ic.x}</button>`).join('')+(on.length>1?'<button class="clear">모두 지우기</button>':'');
-  $$('[data-off]').forEach(b=>b.onclick=()=>{b.dataset.off==='max'?F.max=0:F[b.dataset.off].delete(b.dataset.v);rows()});
+  $$('[data-off]').forEach(b=>b.onclick=()=>{F[b.dataset.off].delete(b.dataset.v);rows()});
   const c=$('.clear');if(c)c.onclick=()=>{clearF();rows()};
   // 저녁 시간에 가장 먼저 걸리는 조건인 '시간'으로 묶음
   const secs=[['15분이면 돼요',r=>r.min<=15],['30분 안에 돼요',r=>r.min>15&&r.min<=30],['시간 여유 있을 때',r=>r.min>30]];
   $('#rows').innerHTML=hit.length?secs.map(([t,f])=>{const g=hit.filter(f).sort((a,b)=>a.min-b.min);return g.length?`<section><div class="sec"><h2>${t}</h2><span class="sub">${g.length}개</span></div>${g.map(r=>`<a class="row" href="${url(r)}"><span class="th">${thumb(r)}</span><div><b>${esc(r.name)}</b><p class="sub">${esc(main(r))}</p></div><em>${r.min===999?'6시간+':r.min>=60?`${Math.floor(r.min/60)}시간${r.min%60?' '+r.min%60+'분':''}`:r.min+'분'}</em></a>`).join('')}</section>`:''}).join('')
     :`<div class="none"><b>맞는 메뉴가 없어요</b><p class="sub">조건을 지우면 전체 80개에서 다시 찾을 수 있어요.</p><button class="cta" id="reset">조건 지우고 다시 보기</button></div>`;
-  const z=$('#reset');if(z)z.onclick=()=>{clearF();F.q='';F.cat='전체';$('#q').value='';rows()};
+  const z=$('#reset');if(z)z.onclick=()=>{clearF();F.max=0;F.q='';F.cat='전체';$('#q').value='';rows()};
   $('#say').textContent=`메뉴 ${hit.length}개`;
 }
 function openFilter(){
   sheet.innerHTML=`<div class="sh"><h2>재료로 찾기</h2><button class="x" data-close aria-label="닫기">${ic.x}</button></div><div class="sb">
   <h3>집에 있는 재료</h3><div class="pick" data-g="have">${HAVE.map(h=>`<button data-v="${esc(h[0])}"></button>`).join('')}</div>
-  <h3>걸리는 시간</h3><div class="pick" data-g="max">${TIMES.map(t=>`<button data-v="${t[0]}"></button>`).join('')}</div>
   <h3>만드는 방식</h3><div class="pick" data-g="way">${WAY.map(w=>`<button data-v="${esc(w[0])}"></button>`).join('')}</div></div>
   <div class="sf"><button class="re">지우기</button><button class="cta" data-close></button></div>`;
   const paint=()=>{
     sheet.querySelectorAll('.pick button').forEach(b=>{
-      const g=b.parentNode.dataset.g,v=b.dataset.v,sel=g==='max'?F.max===+v:F[g].has(v);
+      const g=b.parentNode.dataset.g,v=b.dataset.v,sel=F[g].has(v);
       // 이 조건을 더했을 때 남는 메뉴 수. 0이면 누를 수 없게 해서 막다른 결과를 막음
-      const t={...F,have:new Set(F.have),way:new Set(F.way)};g==='max'?t.max=+v:t[g].add(v);
+      const t={...F,have:new Set(F.have),way:new Set(F.way)};t[g].add(v);
       const n=match(t).length;
-      b.innerHTML=`${esc(g==='max'?v+'분 이내':v)}<span>${n}</span>`;b.setAttribute('aria-pressed',sel);b.disabled=!n&&!sel;
+      b.innerHTML=`${esc(v)}<span>${n}</span>`;b.setAttribute('aria-pressed',sel);b.disabled=!n&&!sel;
     });
     const n=match().length;sheet.querySelector('.cta').textContent=n?`메뉴 ${n}개 보기`:'닫기';sheet.querySelector('.re').disabled=!count();
   };
-  sheet.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;g==='max'?F.max=F.max===+v?0:+v:toggle(F[g],v);paint()});
+  sheet.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{const g=b.parentNode.dataset.g,v=b.dataset.v;toggle(F[g],v);paint()});
   sheet.querySelector('.re').onclick=()=>{clearF();paint()};
   sheet.onclose=()=>{if(atList){rows();toTop()}};
   showSheet();paint();
